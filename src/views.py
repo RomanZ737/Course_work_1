@@ -1,19 +1,13 @@
 import json
 
-from src.utils import (get_date_period,
-                       filter_data_by_date_period,
-                       get_data,
-                       sort_data,
-                       get_part_of_the_day,
-                       exchange_request,
-                       market_rates_request)
-
+from src.utils import (exchange_request, filter_data_by_date_period, get_data, get_date_period, get_part_of_the_day,
+                       get_user_settings, market_rates_request, sort_data)
 
 # Файл с настройками пользователя
-USER_SETTINGS = 'user_settings.json'
+USER_SETTINGS = "user_settings.json"
 
-#TODO: при возврате данных функцией необходимо преобразовать данные в json, прописать
-def main(date: str) -> dict:
+
+def main(date: str) -> str:
     """
     Принимает на вход строку с датой и временем в формате YYYY-MM-DD HH:MM:SS
     и возвращающую JSON-ответ со следующими данными:
@@ -28,25 +22,28 @@ def main(date: str) -> dict:
     Курс валют.
     Стоимость акций из S&P500.
     """
-    result_json = {} # Словарь с конечными данными ответа
+    result_json = {}  # Словарь с конечными данными ответа
+
     # Формируем диапазон дат
     date_start, date_end = get_date_period(date)
+
     # Фильтруем данные по дате
     data_filtered_by_date = filter_data_by_date_period(get_data(), date_start, date_end)
+
     # Получаем приветствие в зависимости от части дня
     result_json["greeting"] = get_part_of_the_day()
+
     # Сортируем данные по заданным в условиям
     sorted_data = sort_data(data_filtered_by_date)
     result_json["cards"] = sorted_data["cards"]
     result_json["top_transactions"] = sorted_data["top_transactions"]
+    user_settings = get_user_settings(USER_SETTINGS)
     # Получаем данные по курсам валют
-    exchange_rates = exchange_request(USER_SETTINGS)
-    result_json["currency_rates"] = exchange_rates['user_currencies']
+    exchange_rates = exchange_request(user_settings["user_settings"])
+    result_json["currency_rates"] = exchange_rates["user_currencies"]
+
     # Получаем данные по стоимости акций
-    market_rates = market_rates_request(USER_SETTINGS)
-    result_json["stock_prices"] = market_rates['stock_prices']
+    market_rates = market_rates_request(user_settings["user_stocks"])
+    result_json["stock_prices"] = market_rates["stock_prices"]
 
     return json.dumps(result_json, ensure_ascii=False)
-
-if __name__ == "__main__":
-    print(main('2021-11-29 12:45:44'))
