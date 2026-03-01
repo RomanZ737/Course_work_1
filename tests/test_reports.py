@@ -9,6 +9,8 @@ def test_spending_by_category(input_data_with_transactions: list, output_data_sp
     """
     transactions = pd.DataFrame(input_data_with_transactions)
     assert (
-        spending_by_category(transactions, "Супермаркеты", "28.08.2019").to_dict(orient="records")
-        == output_data_spending_by_category
+        spending_by_category(transactions, "Супермаркеты", "28.08.2019")
+        == output_data_spending_by_category.replace(
+            "\n", ""
+            ).replace(",  ", ",").replace(",  ", ",")
     )
