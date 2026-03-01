@@ -19,7 +19,7 @@ logger.addHandler(file_handler)
 
 
 @log_decorator()
-def spending_by_category(transactions: pd.DataFrame, category: str, date: Optional[str] = None) -> pd.DataFrame:
+def spending_by_category(transactions: pd.DataFrame, category: str, date: Optional[str] = None) -> str:
     """
     Функция принимает на вход:
         - датафрейм с транзакциями,
@@ -39,4 +39,4 @@ def spending_by_category(transactions: pd.DataFrame, category: str, date: Option
     filtered_by_category = filtered_by_date_range[filtered_by_date_range["Категория"] == category]
     filtered_by_category["Дата операции"] = filtered_by_category["Дата операции"].dt.strftime("%d.%m.%Y")
 
-    return filtered_by_category
+    return filtered_by_category.to_json(orient="records", force_ascii=False)

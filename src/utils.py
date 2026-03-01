@@ -310,10 +310,10 @@ def log_decorator(filename: Optional[str] = None) -> Callable:
                 result = func(*args, **kwargs)
                 if filename:
                     with open(LOG_FILE_PATH + filename, "a") as file:
-                        file.write(result.to_string())
+                        file.write(result)
                 else:
                     with open(LOG_FILE_PATH + DEFAULT_REPORT_FILENAME, "a") as file:
-                        file.write(result.to_string())
+                        file.write(result)
                 return result
             except Exception as e:
                 log_message = f"{func}  error: {e}. Inputs: {args}{kwargs}\n\n"
